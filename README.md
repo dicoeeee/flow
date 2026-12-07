@@ -29,6 +29,23 @@ swift test
 
 `Sources/Flow` 包含应用界面和系统集成，`Sources/FlowCore` 包含计时、任务分配和时间线逻辑。详见[架构文档](docs/architecture.md)。
 
+## 自动构建与发布
+
+GitHub Actions 会在向 `main` 推送、向 `main` 提交 PR 或手动运行时执行测试并构建应用；这些操作不会发布 Release。
+
+要发布新版本，先确认待发布的提交已进入 `main` 且测试通过，然后在该提交上创建并推送 `vX.Y.Z` 格式的标签。例如：
+
+```sh
+git switch main
+git pull --ff-only
+git tag -a v0.0.2 -m "Flow 0.0.2"
+git push origin v0.0.2
+```
+
+推送标签后，[Actions](https://github.com/dicoeeee/flow/actions) 会测试标签对应的提交、将版本号写入 `Flow.app`，然后把 Apple Silicon ZIP 和 SHA-256 校验文件发布到 [GitHub Releases](https://github.com/dicoeeee/flow/releases)。下载包使用临时签名、未经 Apple 公证；发布说明会附上首次打开的操作。标签版本应使用尚未发布的版本号。
+
+如需先在本机验证打包而不发布，在 Apple Silicon Mac 上运行 `bash scripts/package-release.sh v0.0.2`，输出在 `build/releases/v0.0.2/`。
+
 ## 许可证
 
 [MIT](LICENSE)
