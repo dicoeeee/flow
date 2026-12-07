@@ -23,7 +23,12 @@ import FlowCore
 
     func requestAccess() async {
         guard authorization == .notDetermined else { return }
-        _ = try? await events.requestFullAccessToReminders()
+        // Start the request on the main actor; the callback needs only the continuation.
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            events.requestFullAccessToReminders { @Sendable _, _ in
+                continuation.resume()
+            }
+        }
     }
 
     func fetchReminders() async -> [ReminderItem] {
